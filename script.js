@@ -442,4 +442,115 @@ if (whatsappBtn) {
     });
 }
 
+// Contact Form Handling
+const contactForm = document.getElementById('contactForm');
+const formMessage = document.querySelector('.form-message');
+const submitButton = contactForm.querySelector('.submit-button');
+const buttonText = submitButton.querySelector('.button-text');
+const buttonLoader = submitButton.querySelector('.button-loader');
+
+contactForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    // Get form data
+    const formData = new FormData(contactForm);
+    const data = {
+        fullName: formData.get('fullName'),
+        email: formData.get('email'),
+        phone: formData.get('phone'),
+        subject: formData.get('subject'),
+        message: formData.get('message'),
+        privacy: formData.get('privacy')
+    };
+    
+    // Validate form
+    if (!validateForm(data)) {
+        return;
+    }
+    
+    // Show loading state
+    submitButton.disabled = true;
+    buttonText.style.display = 'none';
+    buttonLoader.style.display = 'block';
+    formMessage.style.display = 'none';
+    
+    // Simulate form submission (replace with actual API call)
+    try {
+        // Simulate API delay
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        
+        // Success - In production, this would be an actual API call
+        // Example: await fetch('/api/contact', { method: 'POST', body: JSON.stringify(data) })
+        
+        showMessage('success', 'Thank you! Your message has been sent successfully. We will get back to you within 24 hours.');
+        contactForm.reset();
+        
+        // Optional: Send to WhatsApp as backup
+        const whatsappMessage = `New Contact Form Submission:\n\nName: ${data.fullName}\nEmail: ${data.email}\nPhone: ${data.phone}\nSubject: ${data.subject}\nMessage: ${data.message}`;
+        console.log('Form Data:', data);
+        
+    } catch (error) {
+        showMessage('error', 'Oops! Something went wrong. Please try again or call us directly at 08138316065.');
+        console.error('Form submission error:', error);
+    } finally {
+        // Reset button state
+        submitButton.disabled = false;
+        buttonText.style.display = 'inline';
+        buttonLoader.style.display = 'none';
+    }
+});
+
+// Form Validation
+function validateForm(data) {
+    // Email validation
+    if (!validateEmail(data.email)) {
+        showMessage('error', 'Please enter a valid email address.');
+        return false;
+    }
+    
+    // Phone validation
+    if (!validatePhone(data.phone)) {
+        showMessage('error', 'Please enter a valid phone number.');
+        return false;
+    }
+    
+    // Privacy checkbox
+    if (!data.privacy) {
+        showMessage('error', 'Please agree to the privacy policy to continue.');
+        return false;
+    }
+    
+    return true;
+}
+
+// Show form message
+function showMessage(type, message) {
+    formMessage.className = `form-message ${type}`;
+    formMessage.textContent = message;
+    formMessage.style.display = 'block';
+    
+    // Scroll to message
+    formMessage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    
+    // Auto-hide success message after 5 seconds
+    if (type === 'success') {
+        setTimeout(() => {
+            formMessage.style.display = 'none';
+        }, 5000);
+    }
+}
+
+// CTA Button Handlers
+document.querySelectorAll('.cta-primary, .cta-secondary').forEach(button => {
+    button.addEventListener('click', () => {
+        if (button.classList.contains('cta-primary')) {
+            // Scroll to contact form
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+        } else if (button.textContent.includes('CALL')) {
+            // Trigger phone call
+            window.location.href = 'tel:08138316065';
+        }
+    });
+});
+
 console.log('Swift Magnate Solicitors - Website Loaded Successfully');
